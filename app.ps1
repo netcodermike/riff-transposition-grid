@@ -15,6 +15,9 @@ function Invoke-Analysis($Payload) {
     }
     $shift = Read-Integer $Payload.semitones 'semitones' -24 24
     $maxFret = Read-Integer $Payload.maxFret 'maxFret' 0 30
+    $stringChangeCost = if ($Payload.Contains('stringChangeCost')) {
+        Read-Integer $Payload.stringChangeCost 'stringChangeCost' 0 30
+    } else { 1 }
     $open = @($Payload.openStrings | ForEach-Object { Read-Integer $_ 'open string' 0 127 })
     $notes = @($Payload.notes | ForEach-Object { (Read-Integer $_ 'melody note' 0 127) + $shift })
     if ($notes.Where({ $_ -lt 0 -or $_ -gt 127 }).Count) { throw "Transposed notes must fit MIDI's 0–127 range" }
@@ -27,13 +30,14 @@ function Invoke-Analysis($Payload) {
             if ($fret -lt 0 -or $fret -gt $maxFret) { continue }
             $spot = @{ string = $open.Count - $index; fret = $fret }
             if (!$states.Count) {
-                $next.Add(@{ spot = $spot; cost = $fret; path = @($spot) })
+                $next.Add(@{ spot = $spot; cost = 0; path = @($spot) })
                 continue
             }
             $bestCost = [int]::MaxValue
             $best = $null
             foreach ($state in $states) {
-                $cost = $state.cost + [Math]::Abs($state.spot.fret - $fret) + [Math]::Abs($state.spot.string - $spot.string)
+                $cost = $state.cost + [Math]::Abs($state.spot.fret - $fret) +
+                    $stringChangeCost * [Math]::Abs($state.spot.string - $spot.string)
                 if ($cost -lt $bestCost) { $bestCost = $cost; $best = $state }
             }
             $next.Add(@{ spot = $spot; cost = $bestCost; path = @($best.path) + @($spot) })

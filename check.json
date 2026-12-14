@@ -24,6 +24,62 @@
         "string": 3,
         "fret": 2
       }
-    ]
-  }
+    ],
+    "movementCost": 5
+  },
+  "edge_cases": [
+    {
+      "input": {
+        "notes": [
+          45,
+          45
+        ],
+        "openStrings": [
+          40,
+          42
+        ],
+        "semitones": 0,
+        "maxFret": 7
+      },
+      "expected": {
+        "movementCost": 0
+      }
+    },
+    {
+      "input": {
+        "notes": [
+          60,
+          62
+        ],
+        "openStrings": [
+          58,
+          60
+        ],
+        "semitones": 0,
+        "maxFret": 4,
+        "stringChangeCost": 4
+      },
+      "expected": {
+        "movementCost": 2
+      }
+    },
+    {
+      "input": {
+        "notes": [
+          60,
+          62
+        ],
+        "openStrings": [
+          58,
+          60
+        ],
+        "semitones": 0,
+        "maxFret": 4,
+        "stringChangeCost": 0
+      },
+      "expected": {
+        "movementCost": 0
+      }
+    }
+  ]
 }
